@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>E-Mart — Simple E-Commerce Portal</title>
+  <style>
+    body {font-family: Arial, sans-serif; margin: 0; background: #fafafa; color: #222;}
+    header {background: #0056d2; color: white; padding: 12px 0; text-align: center;}
+    nav a {color: white; margin: 0 10px; text-decoration: none; font-weight: bold;}
+    nav a:hover {text-decoration: underline;}
+    main {max-width: 900px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 6px rgba(0,0,0,0.1);}
+    section {margin-bottom: 30px;}
+    h2 {color: #0056d2; border-bottom: 2px solid #0056d2; padding-bottom: 4px;}
+    .product-list {border-collapse: collapse; width: 100%;}
+    .product-list th, .product-list td {padding: 8px; border-bottom: 1px solid #ddd;}
+    .product-list th {background: #f2f2f2;}
+    button {background: #0056d2; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer;}
+    button:hover {background: #0044a3;}
+    form input, form textarea, form select {width: 100%; padding: 8px; margin: 6px 0; border: 1px solid #ccc; border-radius: 4px;}
+    .small {font-size: 13px; color: #666;}
+    footer {text-align: center; padding: 10px; font-size: 13px; color: #666;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>E-Mart</h1>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#products">Products</a>
+      <a href="#wishlist">Wishlist</a>
+      <a href="#orders">Orders</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#contact">Contact</a>
+      <a href="#about">About</a>
+      <a href="#login" id="authLink">Login / Register</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home">
+      <h2>Welcome to E-Mart</h2>
+      <p>This is a simple E-Commerce portal designed as a college assignment. You can register, login, browse products, add to wishlist, and place orders.</p>
+    </section>
+
+    <section id="products">
+      <h2>Available Products</h2>
+      <input id="search" placeholder="Search product..." />
+      <table class="product-list" id="productTable"></table>
+    </section>
+
+    <section id="wishlist">
+      <h2>Your Wishlist</h2>
+      <div id="wishlistItems" class="small">Login to view wishlist.</div>
+    </section>
+
+    <section id="orders">
+      <h2>Your Orders</h2>
+      <div id="orderList" class="small">Login to view orders.</div>
+    </section>
+
+    <section id="reviews">
+      <h2>Comments & Reviews</h2>
+      <textarea id="reviewText" placeholder="Write your review..." rows="3"></textarea>
+      <select id="reviewProduct"></select>
+      <button onclick="submitReview()">Submit Review</button>
+      <div id="reviewsList"></div>
+    </section>
+
+    <section id="contact">
+      <h2>Contact & Customer Care</h2>
+      <form id="contactForm">
+        <input id="contactName" placeholder="Your Name" required>
+        <input id="contactEmail" placeholder="Your Email" required>
+        <textarea id="contactMsg" placeholder="Message" rows="3"></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+      <h3>Report a Problem</h3>
+      <form id="reportForm">
+        <input id="reportName" placeholder="Your Name" required>
+        <input id="reportEmail" placeholder="Your Email" required>
+        <textarea id="reportMsg" placeholder="Describe the issue..." rows="3"></textarea>
+        <button type="submit">Send Report</button>
+      </form>
+    </section>
+
+    <section id="about">
+      <h2>About Us</h2>
+      <p>E-Mart is a mock online shopping portal created for demonstration purposes. It includes features like login validation, wishlist, order tracking, and reviews — all stored locally using browser storage.</p>
+    </section>
+
+    <section id="login">
+      <h2>User Login / Registration</h2>
+      <div style="display:flex; gap:20px; flex-wrap:wrap">
+        <div style="flex:1; min-width:260px">
+          <h3>Register</h3>
+          <form id="registerForm">
+            <input id="regUsername" placeholder="Username" required>
+            <input id="regEmail" placeholder="Email" required>
+            <input id="regPassword" placeholder="Password (min 6 chars)" type="password" required>
+            <button type="submit">Register</button>
+          </form>
+        </div>
+        <div style="flex:1; min-width:260px">
+          <h3>Login</h3>
+          <form id="loginForm">
+            <input id="loginEmail" placeholder="Email" required>
+            <input id="loginPassword" placeholder="Password" type="password" required>
+            <button type="submit">Login</button>
+          </form>
+        </div>
+      </div>
+      <p class="small">Current user: <span id="currentUser">None</span> <button onclick="logout()">Logout</button></p>
+    </section>
+
+    <footer>
+      <p>© 2025 E-Mart | Created for Web Development Assignment</p>
+    </footer>
+  </main>
+
+  <script>
+    const sampleProducts = [
+      {id:1,title:'Wireless Headphones',price:1499},
+      {id:2,title:'Smartphone (16GB)',price:10999},
+      {id:3,title:'Fitness Band',price:1999},
+      {id:4,title:'Bluetooth Speaker',price:1299},
+      {id:5,title:'Laptop Sleeve',price:599},
+      {id:6,title:'Gaming Mouse',price:899},
+      {id:7,title:'4K Smart TV',price:35999},
+      {id:8,title:'DSLR Camera',price:45999},
+      {id:9,title:'Power Bank 20000mAh',price:1299},
+      {id:10,title:'Wireless Keyboard',price:1099}
+    ];
+
+    function init(){
+      if(!localStorage.getItem('products')) localStorage.setItem('products',JSON.stringify(sampleProducts));
+      if(!localStorage.getItem('users')) localStorage.setItem('users',JSON.stringify([]));
+      if(!localStorage.getItem('orders')) localStorage.setItem('orders',JSON.stringify([]));
+      if(!localStorage.getItem('wishlist')) localStorage.setItem('wishlist',JSON.stringify({}));
+      if(!localStorage.getItem('reviews')) localStorage.setItem('reviews',JSON.stringify([]));
+      renderProducts(); renderWishlist(); renderOrders(); renderReviews(); seedReviewProductSelect(); updateAuthUI();
+    }
+
+    function get(k){return JSON.parse(localStorage.getItem(k))}
+    function set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+
+    // Render Products (text only)
+    function renderProducts(filter=''){
+      const table = document.getElementById('productTable');
+      const q = filter.trim().toLowerCase();
+      const list = get('products').filter(p=>p.title.toLowerCase().includes(q));
+      table.innerHTML = "<tr><th>Product</th><th>Price</th><th>Actions</th></tr>";
+      list.forEach(p=>{
+        table.innerHTML += `<tr><td>${p.title}</td><td>₹${p.price}</td>
+        <td><button onclick="buyNow(${p.id})">Buy</button>
+        <button onclick="toggleWishlist(${p.id})">Add to Wishlist</button></td></tr>`;
+      });
+    }
+    document.getElementById('search').addEventListener('input',e=>renderProducts(e.target.value));
+
+    // Wishlist
+    function toggleWishlist(id){
+      const user=getCurrentUser(); if(!user){alert("Please login first");return;}
+      const w=get('wishlist'); const list=w[user.email]||[];
+      const idx=list.indexOf(id); if(idx===-1) list.push(id); else list.splice(idx,1);
+      w[user.email]=list; set('wishlist',w); renderWishlist();
+    }
+    function renderWishlist(){
+      const area=document.getElementById('wishlistItems'); const user=getCurrentUser();
+      if(!user){area.innerHTML='Login to view wishlist.';return;}
+      const w=get('wishlist'); const list=w[user.email]||[]; const products=get('products');
+      if(list.length===0){area.innerHTML='No items in wishlist.';return;}
+      area.innerHTML=list.map(i=>"<li>"+products.find(p=>p.id===i).title+"</li>").join('');
+    }
+
+    // Orders
+    function buyNow(id){
+      const user=getCurrentUser(); if(!user){alert("Please login first");return;}
+      const products=get('products'); const p=products.find(x=>x.id===id);
+      const orders=get('orders'); const newOrder={id:'ORD-'+(orders.length+1),user:user.email,product:p.title,price:p.price,status:'Processing',date:new Date().toLocaleString()};
+      orders.push(newOrder); set('orders',orders); alert('Order placed!'); renderOrders();
+    }
+    function renderOrders(){
+      const user=getCurrentUser(); const area=document.getElementById('orderList');
+      if(!user){area.innerHTML='Login to view orders.';return;}
+      const orders=get('orders').filter(o=>o.user===user.email);
+      if(orders.length===0){area.innerHTML='No orders placed yet.';return;}
+      area.innerHTML="<table><tr><th>ID</th><th>Product</th><th>Price</th><th>Status</th></tr>"+orders.map(o=>`<tr><td>${o.id}</td><td>${o.product}</td><td>₹${o.price}</td><td>${o.status}</td></tr>`).join('')+"</table>";
+    }
+
+    // Reviews
+    function seedReviewProductSelect(){
+      const s=document.getElementById('reviewProduct'); s.innerHTML='';
+      get('products').forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.title;s.appendChild(o);});
+    }
+    function submitReview(){
+      const user=getCurrentUser(); if(!user){alert("Login first");return;}
+      const text=document.getElementById('reviewText').value.trim(); if(!text){alert("Write something");return;}
+      const pid=+document.getElementById('reviewProduct').value;
+      const reviews=get('reviews'); reviews.push({user:user.username,email:user.email,productId:pid,text,date:new Date().toLocaleString()});
+      set('reviews',reviews); document.getElementById('reviewText').value=''; renderReviews();
+    }
+    function renderReviews(){
+      const area=document.getElementById('reviewsList'); const reviews=get('reviews'); const products=get('products');
+      if(reviews.length===0){area.innerHTML='<p class="small">No reviews yet.</p>';return;}
+      area.innerHTML=reviews.map(r=>`<p><strong>${r.user}</strong> on ${products.find(p=>p.id===r.productId).title}: ${r.text}</p>`).join('');
+    }
+
+    // Auth
+    function getCurrentUser(){return JSON.parse(localStorage.getItem('currentUser')||'null')}
+    function updateAuthUI(){const u=getCurrentUser();document.getElementById('currentUser').textContent=u?u.username+' ('+u.email+')':'None';}
+    function logout(){localStorage.removeItem('currentUser');updateAuthUI();renderWishlist();renderOrders();}
+
+    document.getElementById('registerForm').addEventListener('submit',e=>{
+      e.preventDefault(); const name=regUsername.value.trim(),email=regEmail.value.trim().toLowerCase(),pass=regPassword.value;
+      if(!name||!email||pass.length<6){alert("Enter valid details");return;}
+      const users=get('users'); if(users.find(u=>u.email===email)){alert("Email already registered");return;}
+      users.push({username:name,email,password:pass}); set('users',users); localStorage.setItem('currentUser',JSON.stringify({username:name,email})); updateAuthUI(); alert("Registered successfully!");
+    });
+
+    document.getElementById('loginForm').addEventListener('submit',e=>{
+      e.preventDefault(); const email=loginEmail.value.trim().toLowerCase(),pass=loginPassword.value;
+      const users=get('users'); const u=users.find(x=>x.email===email&&x.password===pass);
+      if(!u){alert("Invalid login");return;} localStorage.setItem('currentUser',JSON.stringify({username:u.username,email})); updateAuthUI(); alert("Login successful!");
+    });
+
+    document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();alert("Message sent!");e.target.reset();});
+    document.getElementById('reportForm').addEventListener('submit',e=>{e.preventDefault();alert("Report submitted!");e.target.reset();});
+
+    init();
+  </script>
+</body>
+</html>
